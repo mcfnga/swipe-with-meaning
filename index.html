@@ -5,146 +5,203 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Swipe with Meaning · NGA Labs</title>
 <meta name="description" content="Swipe through the National Gallery of Art's collection. Up for more like this, sideways to change what links one work to the next, down for the opposite.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#121212;--ink:#f2f0eb;--dim:#b5b1a9;--line:#3a3a3a;--card:#fbfaf7;--cink:#161616;--cdim:#5a5852;--blue:#0047BB;--sky:#8fb0ff}
+/* VOICE  a museum toy, playful but respectful of the art (same family as Fetch!)
+   IDEA   heavy black type, outlined cards with hard shadows, one pastel per screen
+   COLOUR white page, near-black ink, yellow panel, mint = more like this, sky = new link, red = opposite */
+:root{color-scheme:light;--ink:#171717;--soft:#55524c;--page:#ffffff;--yellow:#ffd15c;--mint:#b4e3db;--sky:#a8d8f8;--red:#d51d44;--mat:#e4e1da;--line:2px solid var(--ink);--lift:0 4px 0 0 var(--ink);--r:9px;--pad:max(4vw,16px);--wrap:1240px}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overscroll-behavior:none;overflow-x:clip}
-button{font:inherit;color:inherit;cursor:pointer}
-a{color:inherit}
-:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:0 16px}
+html,body{margin:0;background:var(--page);color:var(--ink);font:16px/1.45 "Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;overflow-x:clip;overscroll-behavior:none}
+a{color:inherit;text-underline-offset:3px}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 var(--pad)}
+.label{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+button{font:inherit;cursor:pointer;border-radius:8px;border:var(--line);background:#fff;color:var(--ink);padding:10px 16px;min-height:44px;font-weight:700;box-shadow:var(--lift);display:inline-flex;align-items:center;justify-content:space-between;gap:14px;transition:transform .08s,box-shadow .08s}
+button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 0 var(--ink)}
+button.go{background:var(--ink);color:#fff}
+button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.hide{display:none!important}
+.bang{color:var(--red)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.bar{border-bottom:var(--line)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px}
+.mark-word{font-weight:900;font-size:22px;letter-spacing:-.06em;background:none;border:0;box-shadow:none;padding:0;min-height:44px;justify-content:flex-start;gap:8px}
+.mark-word svg{width:22px;height:22px}
+.tools{display:flex;gap:8px}
+.tools button{padding:8px 12px;font-size:14px}
+.tools b{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:12px;background:var(--ink);color:#fff;font-size:12px;padding:0 6px}
 </style>
 </head>
 <body>
-<div class="app">
-<style>
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px 4px}
-.brand{display:flex;flex-direction:column}
-.brand small{font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--sky)}
-.brand b{font:500 22px/1.1 Newsreader,Georgia,serif}
-.hbtn{white-space:nowrap;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:none;font-size:14px;color:var(--dim)}
-.hbtn strong{color:var(--ink)}
-.links{display:flex;align-items:center;gap:4px;padding:8px 0 10px}
-.links .arrow{flex:none;width:44px;height:44px;border-radius:22px;border:0;background:none;color:var(--dim);display:grid;place-items:center}
-.chips{flex:1;display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;scroll-snap-align:center;min-height:40px;padding:0 14px;border-radius:20px;border:0;background:none;color:var(--dim);font-size:14px}
-.chip[aria-pressed=true]{background:var(--ink);color:#111;font-weight:600}
-</style>
-<header>
-  <div class="brand"><small>NGA LABS</small><b>Swipe with Meaning</b></div>
-  <div style="display:flex;gap:8px">
-    <button class="hbtn" id="aboutBtn" type="button">About</button>
-    <button class="hbtn" id="trailBtn" type="button" aria-haspopup="dialog">Trail <strong id="trailN">0</strong></button>
+<header class="bar"><div class="wrap">
+  <button class="mark-word" id="homeBtn" type="button" aria-label="Swipe with Meaning, start again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M21 12l-3-3M21 12l-3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3"/></svg><span>Swipe<span class="bang">!</span></span></button>
+  <div class="tools">
+    <button id="aboutBtn" type="button">About</button>
+    <button id="trailBtn" type="button" aria-haspopup="dialog">Trail <b id="trailN">0</b></button>
   </div>
-</header>
-<nav class="links" aria-label="What links one work to the next">
-  <button class="arrow" id="prevLink" type="button" aria-label="Previous link type"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></button>
-  <div class="chips" id="chips"></div>
-  <button class="arrow" id="nextLink" type="button" aria-label="Next link type"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
-</nav>
+</div></header>
 
 <style>
-.stage{flex:1;display:flex;align-items:flex-start;justify-content:center;position:relative;padding:4px 0 12px;touch-action:none}
-.card{width:100%;background:var(--card);color:var(--cink);border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.55);will-change:transform;transition:transform .32s ease,opacity .32s ease;user-select:none;-webkit-user-select:none}
-.card.drag{transition:none}
-.pic{position:relative;background:#1d1d1b center/cover no-repeat;height:min(52vh,460px);display:grid;place-items:center}
-.pic img{width:100%;height:100%;object-fit:contain;display:block;opacity:0;transition:opacity .25s}
-.pic img.ok{opacity:1}
-.tag{position:absolute;top:12px;left:12px;padding:6px 12px;border-radius:16px;background:var(--sky);color:#0f1a33;font-size:13px;font-weight:600;opacity:0;transition:opacity .15s}
-.info{padding:14px 18px 16px;display:flex;flex-direction:column;gap:4px}
-.kick{font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--blue)}
-.why{font-size:15px;color:#222}
-.ttl{font:400 19px/1.25 Newsreader,Georgia,serif;margin-top:4px}
-.meta{font-size:13px;color:var(--cdim)}
-.meta a{color:var(--blue);font-weight:500}
-.toast{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);background:#2a2a2a;color:var(--ink);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;width:max-content;max-width:90%}
-.toast.on{opacity:1}
+.intro{padding-top:clamp(22px,4vw,48px);padding-bottom:40px}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px 40px;align-items:center}
+.hero h1{font-weight:900;font-size:clamp(56px,9.5vw,124px);line-height:.86;letter-spacing:-.085em;margin:10px 0 18px}
+.hero .sub{font-size:clamp(19px,2vw,25px);letter-spacing:-.035em;margin:0;max-width:30ch}
+.teaser{justify-self:center;text-align:center;width:min(100%,340px);margin:0}
+.teaser .frame{position:relative;display:block;transform:rotate(-3.5deg);background:var(--mat);border:var(--line);box-shadow:6px 6px 0 0 var(--ink);padding:10px;margin:0 auto 14px}
+.teaser .tp{display:block;aspect-ratio:4/5;background:#d8d2c4 center/contain no-repeat}
+.teaser .sticker{position:absolute;right:-16px;top:-18px;width:48px;height:48px;border-radius:50%;background:var(--red);color:#fff;border:var(--line);display:grid;place-items:center;font-weight:900;font-size:26px;transform:rotate(12deg)}
+.teaser figcaption{font-size:13px;min-height:2.6em}
+.pace{margin-top:clamp(26px,4vw,44px);background:var(--yellow);border:var(--line);border-radius:var(--r);box-shadow:var(--lift);padding:clamp(18px,3vw,30px);max-width:760px}
+.pace h2{font-weight:900;font-size:clamp(34px,5vw,52px);letter-spacing:-.065em;line-height:1;margin:6px 0 14px}
+.moves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.moves div{background:#fff;border:var(--line);border-radius:8px;padding:12px 14px}
+.moves b{display:block;font-weight:900;font-size:19px;letter-spacing:-.04em}
+.moves small{font-size:13px}
+.moves i{font-style:normal;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;border:var(--line);margin-bottom:6px;font-weight:900}
+.startrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.startrow button{font-size:18px;padding:14px 16px}
+.note{font-size:13px;margin:12px 0 0;min-height:1em}
+.how{margin-top:28px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:760px}
+.how div{border-top:var(--line);padding-top:8px;font-size:14px}
+.how b{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.teaser{width:min(70%,280px)}.moves,.how,.startrow{grid-template-columns:1fr}}
 </style>
-<main class="stage" id="stage">
-  <article class="card" id="card" aria-live="polite">
-    <div class="pic" id="pic"><img id="img" alt=""><span class="tag" id="tag"></span></div>
-    <div class="info">
-      <span class="kick" id="kick"></span>
-      <span class="why" id="why"></span>
-      <span class="ttl" id="ttl"></span>
-      <span class="meta" id="meta"></span>
+<main class="intro wrap" id="intro">
+  <div class="hero">
+    <div>
+      <div class="label">Up / across / opposite</div>
+      <h1>Swipe with Meaning</h1>
+      <p class="sub">Every swipe chooses how the next artwork is connected. Every artwork tells you why it&#39;s there.</p>
     </div>
-  </article>
-  <div class="toast" id="toast" role="status"></div>
+    <figure class="teaser">
+      <span class="frame"><span class="tp" id="teaserPic"></span><span class="sticker" aria-hidden="true">&uarr;</span></span>
+      <figcaption id="teaserCap">Loading the collection&hellip;</figcaption>
+    </figure>
+  </div>
+  <section class="pace" aria-labelledby="paceH">
+    <div class="label">Three moves</div>
+    <h2 id="paceH">Where to next?</h2>
+    <div class="moves">
+      <div style="background:var(--mint)"><i>&uarr;</i><b>More like this</b><small>The closest work on the current link</small></div>
+      <div style="background:var(--sky)"><i>&larr;&rarr;</i><b>Change the link</b><small>Looks like, color, composition, era, size, artist, donor</small></div>
+      <div><i style="color:var(--red);border-color:var(--red)">&darr;</i><b>The opposite</b><small>About as far as the current link goes</small></div>
+    </div>
+    <div class="startrow"><button type="button" class="go" id="startP">Start here <span aria-hidden="true">&rarr;</span></button><button type="button" id="startAny">Surprise me <span aria-hidden="true">&#8635;</span></button></div>
+    <p class="note" id="dataNote"></p>
+  </section>
+  <div class="how">
+    <div><b>Swipe or tap</b>Drag the artwork, use the four buttons, or press the arrow keys.</div>
+    <div><b>Every reason shows</b>Each work says what links it to the last one.</div>
+    <div><b>Keep a trail</b>Every step is saved. Branch off from any of them.</div>
+  </div>
 </main>
 
 <style>
-.ctl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:4px 0 22px}
-.ctl button{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:var(--dim);font-size:12px;padding:0}
-.ctl span.o{width:56px;height:56px;border-radius:28px;border:1px solid #4a4a4a;display:grid;place-items:center;color:var(--ink)}
-.ctl button:hover span.o{border-color:var(--sky)}
-.ctl button.flash span.o{background:var(--sky);border-color:var(--sky);color:#0f1a33}
+.game{padding-top:14px;padding-bottom:18px}
+.links{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.links .arrow{flex:none;width:44px;padding:0;justify-content:center;box-shadow:none}
+.chips{flex:1;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:3px 2px 7px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;scroll-snap-align:center;padding:8px 14px;min-height:40px;font-size:14px;box-shadow:none}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:0 3px 0 0 #999}
+.stage{position:relative;touch-action:none}
+.panel{--side:300px;background:var(--yellow);border:var(--line);border-radius:var(--r);box-shadow:var(--lift);padding:clamp(12px,2vw,20px);display:grid;grid-template-columns:var(--side) minmax(0,1fr);grid-template-areas:"card art";gap:20px;align-items:start;will-change:transform;transition:transform .32s ease,opacity .32s ease;user-select:none;-webkit-user-select:none;cursor:grab}
+.panel.drag{transition:none;cursor:grabbing}
+.info{grid-area:card;background:#fff;border:var(--line);border-radius:var(--r);box-shadow:var(--lift);padding:16px;display:flex;flex-direction:column;gap:8px}
+.kick{align-self:flex-start;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;border:var(--line);border-radius:6px;padding:4px 8px;background:#fff}
+.panel[data-act=up] .kick{background:var(--mint)}
+.panel[data-act=left] .kick,.panel[data-act=right] .kick{background:var(--sky)}
+.panel[data-act=down] .kick{background:var(--red);color:#fff}
+.why{font-weight:900;font-size:21px;letter-spacing:-.04em;line-height:1.15}
+.ttl{font-weight:700;font-size:17px;letter-spacing:-.02em;line-height:1.25;border-top:var(--line);padding-top:10px;margin-top:4px}
+.meta{font-size:14px;color:var(--soft)}
+.meta a{color:var(--ink);font-weight:700}
+.mat{grid-area:art;justify-self:center;background:var(--mat);border:var(--line);border-radius:4px;padding:clamp(8px,1.4vw,14px);box-shadow:var(--lift);width:100%}
+.pic{position:relative;height:min(58svh,620px);background:#d8d2c4 center/contain no-repeat}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;opacity:0;transition:opacity .25s;pointer-events:none;-webkit-user-drag:none}
+.pic img.ok{opacity:1}
+.tag{position:absolute;top:10px;left:10px;padding:6px 10px;border:var(--line);border-radius:7px;background:#fff;font-weight:900;font-size:15px;letter-spacing:-.02em;box-shadow:0 3px 0 0 var(--ink);opacity:0;transition:opacity .15s}
+.toast{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:#fff;border:var(--line);border-radius:8px;box-shadow:var(--lift);padding:10px 14px;font-weight:700;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;width:max-content;max-width:90%;z-index:4}
+.toast.on{opacity:1}
+.ctl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+.ctl button{flex-direction:column;justify-content:center;gap:4px;padding:10px 6px;font-size:14px;min-height:64px}
+.ctl button span{font-size:22px;line-height:1;font-weight:900}
+.ctl [data-go=up]{background:var(--mint)}
+.ctl [data-go=left],.ctl [data-go=right]{background:var(--sky)}
+.ctl [data-go=down] span{color:var(--red)}
+.ctl button.flash{transform:translateY(3px);box-shadow:0 1px 0 0 var(--ink)}
+@media(max-width:820px){
+  .panel{grid-template-columns:1fr;grid-template-areas:"art" "card";gap:12px}
+  .pic{height:min(38svh,400px)}
+  .game{padding-top:10px}.links{margin-bottom:8px}.ctl{margin-top:12px;gap:8px}
+  .info{padding:12px 14px;gap:6px}.why{font-size:18px}
+  .ctl button{font-size:12px;min-height:58px}
+}
 </style>
-<div class="ctl" role="group" aria-label="Where to go next">
-  <button type="button" data-go="down"><span class="o"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></span>Opposite</button>
-  <button type="button" data-go="left"><span class="o"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></span>Prev link</button>
-  <button type="button" data-go="right"><span class="o"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>Next link</button>
-  <button type="button" data-go="up"><span class="o"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span>More like this</button>
-</div>
-</div>
+<main class="game wrap hide" id="game">
+  <nav class="links" aria-label="What links one work to the next">
+    <button class="arrow" id="prevLink" type="button" aria-label="Previous link type">&larr;</button>
+    <div class="chips" id="chips"></div>
+    <button class="arrow" id="nextLink" type="button" aria-label="Next link type">&rarr;</button>
+  </nav>
+  <div class="stage" id="stage">
+    <article class="panel" id="card" data-act="start" aria-live="polite">
+      <div class="info">
+        <span class="kick" id="kick"></span>
+        <span class="why" id="why"></span>
+        <span class="ttl" id="ttl"></span>
+        <span class="meta" id="meta"></span>
+      </div>
+      <div class="mat"><div class="pic" id="pic"><img id="img" alt=""><span class="tag" id="tag"></span></div></div>
+    </article>
+    <div class="toast" id="toast" role="status"></div>
+  </div>
+  <div class="ctl" role="group" aria-label="Where to go next">
+    <button type="button" data-go="down"><span>&darr;</span>Opposite</button>
+    <button type="button" data-go="left"><span>&larr;</span>Prev link</button>
+    <button type="button" data-go="right"><span>&rarr;</span>Next link</button>
+    <button type="button" data-go="up"><span>&uarr;</span>More like this</button>
+  </div>
+</main>
 
 <style>
-.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:10}
+.sheet{position:fixed;inset:0;background:rgba(23,23,23,.55);display:none;z-index:10}
 .sheet.on{display:block}
-.panel{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;max-height:86vh;overflow:auto;background:#fff;color:#111;border-radius:18px 18px 0 0;padding:20px 20px 28px}
-.panel h2{font:400 30px/1.1 Newsreader,Georgia,serif;margin:0 0 4px}
-.panel p{margin:4px 0 14px;color:#4a4a4a}
-.panel .x{float:right;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #cfccc5;background:#fff}
-.row{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #ecebe6;padding:8px 0;color:#111}
-.row img{width:52px;height:64px;object-fit:cover;background:#ddd}
-.row b{display:block;font:400 17px/1.2 Newsreader,Georgia,serif}
-.row span{font-size:13px;color:#555}
-.row[aria-current=true] b{color:var(--blue)}
-.legend{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px 14px;align-items:center;margin:8px 0 18px}
-.legend i{width:44px;height:44px;border-radius:22px;background:#eef2fb;color:var(--blue);display:grid;place-items:center;font-style:normal}
-.go{display:flex;gap:10px;flex-wrap:wrap}
-.go button{flex:1 1 180px;min-height:52px;border-radius:26px;border:1px solid #cfccc5;background:#fff;font-weight:600}
-.go button.p{background:var(--blue);border-color:var(--blue);color:#fff}
-.fine{font-size:13px;color:#666;margin-top:16px}
+.sheet .box{position:absolute;left:0;right:0;bottom:0;max-width:760px;margin:0 auto;max-height:86vh;overflow:auto;background:#fff;border:var(--line);border-bottom:0;border-radius:12px 12px 0 0;padding:20px var(--pad) 28px}
+.sheet h2{font-weight:900;font-size:clamp(34px,5vw,52px);letter-spacing:-.065em;line-height:1;margin:6px 0 8px}
+.sheet p{margin:6px 0 14px;font-size:16px}
+.sheet .x{float:right}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.row{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:6px;text-align:left;background:var(--mint);padding:10px;font-weight:400;font-size:13px;line-height:1.3}
+.row[data-d=left],.row[data-d=right]{background:var(--sky)}
+.row[data-d=down]{background:#fff}
+.row[data-d=down] .tg{color:var(--red)}
+.row[data-d=start],.row[data-d=branch]{background:var(--yellow)}
+.row img{width:100%;aspect-ratio:1;object-fit:cover;border:var(--line);border-radius:5px;background:#d8d2c4;display:block}
+.row b{font-size:14px;letter-spacing:-.02em}
+.row .tg{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.row[aria-current=true]{outline:3px solid var(--ink);outline-offset:3px}
+.foot{border-top:var(--line);margin-top:10px}
+.foot p{padding:16px 0 28px;margin:0;font-size:13px;color:var(--soft);max-width:110ch}
 </style>
-<div class="sheet" id="intro" role="dialog" aria-modal="true" aria-labelledby="introH">
-  <div class="panel">
-    <h2 id="introH">Swipe with Meaning</h2>
-    <p>Every swipe is a choice about where to go next, and every artwork tells you why it&#39;s there.</p>
-    <div class="legend">
-      <i>↑</i><div><b>More like this</b><br><span style="color:#555;font-size:14px">The closest work on the current link</span></div>
-      <i>← →</i><div><b>Change the link</b><br><span style="color:#555;font-size:14px">Looks like, color, composition, era, size, artist, donor</span></div>
-      <i>↓</i><div><b>The opposite</b><br><span style="color:#555;font-size:14px">About as far as the current link can go</span></div>
-    </div>
-    <div class="go"><button type="button" id="startP">Start with a painting</button><button type="button" class="p" id="startAny">Surprise me</button></div>
-    <p class="fine" id="dataNote"></p>
-  </div>
-</div>
 <div class="sheet" id="trail" role="dialog" aria-modal="true" aria-labelledby="trailH">
-  <div class="panel">
+  <div class="box">
     <button class="x" type="button" id="trailClose">Close</button>
-    <h2 id="trailH">Your trail</h2>
+    <div class="label">Your trail</div>
+    <h2 id="trailH">Where you&#39;ve been</h2>
     <p id="trailSub">Tap any work to branch off from there.</p>
-    <div id="trailList"></div>
+    <div class="wall" id="trailList"></div>
   </div>
 </div>
 <div class="sheet" id="about" role="dialog" aria-modal="true" aria-labelledby="aboutH">
-  <div class="panel">
+  <div class="box">
     <button class="x" type="button" id="aboutClose">Close</button>
+    <div class="label">About</div>
     <h2 id="aboutH">How it works</h2>
     <p><b>Looks like</b> uses CLIP, an image model, to compare what works show and how they&#39;re made. <b>Color</b> and <b>Composition</b> compare a 4×4 grid of colors and the direction of edges in each image. <b>Era</b>, <b>Size</b>, <b>Artist</b> and <b>Donor</b> use the Gallery&#39;s catalogue, then pick the closest-looking match among works that qualify.</p>
     <p>The opposite is chosen at random from the works furthest away on the current link, so it changes each time. The reasons are written by rules from the data, not by a person, and can be wrong.</p>
-    <p class="fine">Images: Courtesy National Gallery of Art, Washington. Some images may not be open access and may be protected by copyright. Catalogue data: NGA Open Data (CC0). This site is an independent concept not endorsed by the National Gallery of Art.</p>
   </div>
 </div>
-
+<footer class="foot"><div class="wrap"><p><strong>Experimental prototype.</strong> Things may change or break. This experiment is not affiliated with or endorsed by the National Gallery of Art. Images: Courtesy National Gallery of Art, Washington, via its IIIF image service; some may not be open access and may be protected by copyright. Catalogue data: NGA Open Data (CC0). Matches use CLIP and colour descriptors built for Detail Doors.</p></div></footer>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -160,7 +217,7 @@ const ngaURL = w => "https://www.nga.gov/artworks/" + w.id;
 const toast = msg => { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 2600); };
 
 async function load() {
-  $("why").textContent = "Loading the collection…";
+
   const [meta, c, col, hub] = await Promise.all([
     fetch("data/works.json").then(r => r.json()),
     fetch("data/clip.bin").then(r => r.arrayBuffer()),
@@ -175,6 +232,7 @@ async function load() {
   COL = new Uint8Array(col); HUB = Float32Array.from(new Uint8Array(hub), v => v / 255);
   prep();
   $("dataNote").textContent = N.toLocaleString() + " works from the National Gallery of Art: paintings, prints, drawings and photographs.";
+  pickTeaser();
 }
 
 // ---- per-work features derived from the colour descriptor
@@ -299,7 +357,8 @@ function reason(k, from, to, opp) {
   }
   if (k === "color") {
     const p = palWords(to), q = palWords(from);
-    return opp ? "Opposite palette: " + p.join(", ") + ", where the last was " + q.join(", ") + "." : "A similar palette: " + p.join(", ") + ".";
+    if (opp) { const d = p.map((x, n) => [x, q[n]]).filter(([x, y]) => x !== y); return d.length ? "Opposite palette: " + d.map(z => z[0]).join(", ") + ", where the last was " + d.map(z => z[1]).join(", ") + "." : "About as different in color as this collection gets."; }
+    return "A similar palette: " + p.join(", ") + ".";
   }
   if (k === "comp") {
     const p = layoutWords(to), q = layoutWords(from);
@@ -349,19 +408,28 @@ function go(dir) {
     toast(k === "artist" ? "No other works by " + W[cur].a + " here. Try another link." : k === "donor" ? "No other works from this gift here." : "Nothing else on this link. Try another.");
     return;
   }
-  const from = cur, kick = opp ? "THE OPPOSITE · " + LINKS[link].n.toUpperCase() : "LINKED BY " + LINKS[link].n.toUpperCase();
+  const from = cur, kick = opp ? "Opposite · " + LINKS[link].n : (dir === "up" ? "More like this · " : "New link · ") + LINKS[link].n;
   const why = reason(k, from, j, opp);
   lastArtist = W[from].a;
   trail.push({i: j, dir, link, why});
-  fly(dir, () => show(j, kick, why));
+  fly(dir, () => { card.dataset.act = dir; show(j, kick, why); });
   const b = document.querySelector(`[data-go=${dir}]`); b.classList.add("flash"); setTimeout(() => b.classList.remove("flash"), 350);
 }
+let teaser = -1;
+function pickTeaser() {
+  const pool = W.map((w, i) => i).filter(i => W[i].c === "Painting");
+  teaser = pool[Math.floor(Math.random() * pool.length)];
+  $("teaserPic").style.backgroundImage = `url("${img(W[teaser], "!600,600")}")`;
+  $("teaserCap").textContent = W[teaser].t + ", " + (W[teaser].a || "") + (W[teaser].d ? ", " + W[teaser].d : "");
+}
 function start(any) {
-  $("intro").classList.remove("on");
-  const pool = W.map((w, i) => i).filter(i => any || W[i].c === "Painting");
-  const i = pool[Math.floor(Math.random() * pool.length)];
+  $("intro").classList.add("hide"); $("game").classList.remove("hide"); scrollTo(0, 0);
+  seen = new Set(); lastArtist = "";
+  const pool = W.map((w, i) => i);
+  const i = any ? pool[Math.floor(Math.random() * N)] : teaser;
   trail = [{i, dir: "start", link, why: "Where you started."}];
-  show(i, "WHERE YOU STARTED", "Swipe, or use the buttons below, to choose where to go next.");
+  card.dataset.act = "start";
+  show(i, "Where you started", "Swipe the artwork, or use the buttons, to choose where to go next.");
 }
 
 // ---- card motion and swipes
@@ -378,7 +446,7 @@ function fly(dir, then) {
   }, 260);
 }
 let sx = 0, sy = 0, dragging = false;
-card.addEventListener("pointerdown", e => { if (e.target.closest("a")) return; dragging = true; sx = e.clientX; sy = e.clientY; card.classList.add("drag"); card.setPointerCapture(e.pointerId); });
+card.addEventListener("pointerdown", e => { if (e.target.closest("a") || e.button > 0) return; dragging = true; sx = e.clientX; sy = e.clientY; card.classList.add("drag"); card.setPointerCapture(e.pointerId); });
 card.addEventListener("pointermove", e => { if (!dragging) return; const dx = e.clientX - sx, dy = e.clientY - sy; card.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx / 30}deg)`; });
 const end = e => {
   if (!dragging) return; dragging = false; card.classList.remove("drag");
@@ -390,7 +458,7 @@ const end = e => {
 card.addEventListener("pointerup", end); card.addEventListener("pointercancel", () => { dragging = false; card.classList.remove("drag"); card.style.transform = ""; });
 document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
 addEventListener("keydown", e => {
-  if (document.querySelector(".sheet.on") || e.target.closest("input,textarea")) return;
+  if (document.querySelector(".sheet.on") || $("game").classList.contains("hide") || e.target.closest("input,textarea")) return;
   const m = {ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right"}[e.key];
   if (m) { e.preventDefault(); go(m); }
 });
@@ -406,7 +474,7 @@ function openTrail() {
   $("trailSub").textContent = trail.length + (trail.length === 1 ? " work" : " works") + ", " + new Set(trail.filter(t => t.dir !== "start" && t.dir !== "branch").map(t => t.link)).size + " kinds of link. Tap any work to branch off from there.";
   $("trailList").innerHTML = trail.map((t, n) => {
     const w = W[t.i], how = t.dir === "start" ? "Where you started" : t.dir === "branch" ? "Branched back here" : (t.dir === "down" ? "Opposite · " : "") + LINKS[t.link].n;
-    return `<button class="row" type="button" data-n="${n}" aria-current="${t.i === cur && n === trail.length - 1}"><img src="${img(w, "!200,200")}" alt=""><div><b>${esc(w.t)}</b><span>${ARROW[t.dir]} ${esc(how)} · ${esc(w.a || "")}</span></div></button>`;
+    return `<button class="row" type="button" data-n="${n}" data-d="${t.dir}" aria-current="${t.i === cur && n === trail.length - 1}"><img src="${img(w, "!200,200")}" alt=""><span class="tg">${ARROW[t.dir]} ${esc(how)}</span><b>${esc(w.t)}</b><span>${esc(w.a || "")}</span></button>`;
   }).join("");
   $("trail").classList.add("on"); $("trailClose").focus();
 }
@@ -416,13 +484,15 @@ $("trailList").addEventListener("click", e => {
   $("trail").classList.remove("on");
   if (t.i === cur) return;
   trail.push({i: t.i, dir: "branch", link, why: "Branched back here."});
-  show(t.i, "BRANCHED BACK", "You came back here from your trail. Pick a new direction.");
+  card.dataset.act = "start";
+  show(t.i, "Branched back", "You came back here from your trail. Pick a new direction.");
 });
 $("trailClose").onclick = () => $("trail").classList.remove("on");
 $("aboutBtn").onclick = () => { $("about").classList.add("on"); $("aboutClose").focus(); };
 $("aboutClose").onclick = () => $("about").classList.remove("on");
-document.querySelectorAll(".sheet").forEach(s => s.addEventListener("click", e => { if (e.target === s && s.id !== "intro") s.classList.remove("on"); }));
-addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".sheet.on").forEach(s => s.id !== "intro" && s.classList.remove("on")); });
+document.querySelectorAll(".sheet").forEach(s => s.addEventListener("click", e => { if (e.target === s) s.classList.remove("on"); }));
+addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".sheet.on").forEach(s => s.classList.remove("on")); });
+$("homeBtn").onclick = () => { $("game").classList.add("hide"); $("intro").classList.remove("hide"); if (W) pickTeaser(); };
 $("startP").onclick = () => start(false); $("startAny").onclick = () => start(true);
 
 load().then(() => {
@@ -430,9 +500,8 @@ load().then(() => {
   const qs = new URLSearchParams(location.search), id = +qs.get("w"), lk = LINKS.findIndex(l => l.k === qs.get("l"));
   if (lk >= 0) { link = lk; chips(); }
   const i = id ? W.findIndex(w => w.id === id) : -1;
-  if (i >= 0) { trail = [{i, dir: "start", link, why: ""}]; show(i, "WHERE YOU STARTED", "Swipe, or use the buttons below, to choose where to go next."); }
-  else $("intro").classList.add("on");
-}).catch(e => { $("why").textContent = "Couldn't load the collection data. Try reloading."; console.error(e); });
+  if (i >= 0) { $("intro").classList.add("hide"); $("game").classList.remove("hide"); trail = [{i, dir: "start", link, why: ""}]; show(i, "Where you started", "Swipe the artwork, or use the buttons, to choose where to go next."); }
+}).catch(e => { $("teaserCap").textContent = "Couldn't load the collection data. Try reloading."; console.error(e); });
 }
 </script>
 </body>
