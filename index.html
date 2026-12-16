@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swipe with Meaning · NGA Labs</title>
+<meta name="description" content="Swipe through the National Gallery of Art's collection. Up for more like this, sideways to change what links one work to the next, down for the opposite.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#121212;--ink:#f2f0eb;--dim:#b5b1a9;--line:#3a3a3a;--card:#fbfaf7;--cink:#161616;--cdim:#5a5852;--blue:#0047BB;--sky:#8fb0ff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overscroll-behavior:none;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<style>
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px 4px}
+.brand{display:flex;flex-direction:column}
+.brand small{font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--sky)}
+.brand b{font:500 22px/1.1 Newsreader,Georgia,serif}
+.hbtn{white-space:nowrap;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:none;font-size:14px;color:var(--dim)}
+.hbtn strong{color:var(--ink)}
+.links{display:flex;align-items:center;gap:4px;padding:8px 0 10px}
+.links .arrow{flex:none;width:44px;height:44px;border-radius:22px;border:0;background:none;color:var(--dim);display:grid;place-items:center}
+.chips{flex:1;display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;scroll-snap-align:center;min-height:40px;padding:0 14px;border-radius:20px;border:0;background:none;color:var(--dim);font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:#111;font-weight:600}
+</style>
+<header>
+  <div class="brand"><small>NGA LABS</small><b>Swipe with Meaning</b></div>
+  <div style="display:flex;gap:8px">
+    <button class="hbtn" id="aboutBtn" type="button">About</button>
+    <button class="hbtn" id="trailBtn" type="button" aria-haspopup="dialog">Trail <strong id="trailN">0</strong></button>
+  </div>
+</header>
+<nav class="links" aria-label="What links one work to the next">
+  <button class="arrow" id="prevLink" type="button" aria-label="Previous link type"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></button>
+  <div class="chips" id="chips"></div>
+  <button class="arrow" id="nextLink" type="button" aria-label="Next link type"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+</nav>
+
+<style>
+.stage{flex:1;display:flex;align-items:flex-start;justify-content:center;position:relative;padding:4px 0 12px;touch-action:none}
+.card{width:100%;background:var(--card);color:var(--cink);border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.55);will-change:transform;transition:transform .32s ease,opacity .32s ease;user-select:none;-webkit-user-select:none}
+.card.drag{transition:none}
+.pic{position:relative;background:#1d1d1b center/cover no-repeat;height:min(52vh,460px);display:grid;place-items:center}
+.pic img{width:100%;height:100%;object-fit:contain;display:block;opacity:0;transition:opacity .25s}
+.pic img.ok{opacity:1}
+.tag{position:absolute;top:12px;left:12px;padding:6px 12px;border-radius:16px;background:var(--sky);color:#0f1a33;font-size:13px;font-weight:600;opacity:0;transition:opacity .15s}
+.info{padding:14px 18px 16px;display:flex;flex-direction:column;gap:4px}
+.kick{font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--blue)}
+.why{font-size:15px;color:#222}
+.ttl{font:400 19px/1.25 Newsreader,Georgia,serif;margin-top:4px}
+.meta{font-size:13px;color:var(--cdim)}
+.meta a{color:var(--blue);font-weight:500}
+.toast{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);background:#2a2a2a;color:var(--ink);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;width:max-content;max-width:90%}
+.toast.on{opacity:1}
+</style>
+<main class="stage" id="stage">
+  <article class="card" id="card" aria-live="polite">
+    <div class="pic" id="pic"><img id="img" alt=""><span class="tag" id="tag"></span></div>
+    <div class="info">
+      <span class="kick" id="kick"></span>
+      <span class="why" id="why"></span>
+      <span class="ttl" id="ttl"></span>
+      <span class="meta" id="meta"></span>
+    </div>
+  </article>
+  <div class="toast" id="toast" role="status"></div>
+</main>
+
+<style>
+.ctl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:4px 0 22px}
+.ctl button{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:var(--dim);font-size:12px;padding:0}
+.ctl span.o{width:56px;height:56px;border-radius:28px;border:1px solid #4a4a4a;display:grid;place-items:center;color:var(--ink)}
+.ctl button:hover span.o{border-color:var(--sky)}
+.ctl button.flash span.o{background:var(--sky);border-color:var(--sky);color:#0f1a33}
+</style>
+<div class="ctl" role="group" aria-label="Where to go next">
+  <button type="button" data-go="down"><span class="o"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></span>Opposite</button>
+  <button type="button" data-go="left"><span class="o"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></span>Prev link</button>
+  <button type="button" data-go="right"><span class="o"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>Next link</button>
+  <button type="button" data-go="up"><span class="o"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span>More like this</button>
+</div>
+</div>
+
+<style>
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:10}
+.sheet.on{display:block}
+.panel{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;max-height:86vh;overflow:auto;background:#fff;color:#111;border-radius:18px 18px 0 0;padding:20px 20px 28px}
+.panel h2{font:400 30px/1.1 Newsreader,Georgia,serif;margin:0 0 4px}
+.panel p{margin:4px 0 14px;color:#4a4a4a}
+.panel .x{float:right;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #cfccc5;background:#fff}
+.row{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #ecebe6;padding:8px 0;color:#111}
+.row img{width:52px;height:64px;object-fit:cover;background:#ddd}
+.row b{display:block;font:400 17px/1.2 Newsreader,Georgia,serif}
+.row span{font-size:13px;color:#555}
+.row[aria-current=true] b{color:var(--blue)}
+.legend{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px 14px;align-items:center;margin:8px 0 18px}
+.legend i{width:44px;height:44px;border-radius:22px;background:#eef2fb;color:var(--blue);display:grid;place-items:center;font-style:normal}
+.go{display:flex;gap:10px;flex-wrap:wrap}
+.go button{flex:1 1 180px;min-height:52px;border-radius:26px;border:1px solid #cfccc5;background:#fff;font-weight:600}
+.go button.p{background:var(--blue);border-color:var(--blue);color:#fff}
+.fine{font-size:13px;color:#666;margin-top:16px}
+</style>
+<div class="sheet" id="intro" role="dialog" aria-modal="true" aria-labelledby="introH">
+  <div class="panel">
+    <h2 id="introH">Swipe with Meaning</h2>
+    <p>Every swipe is a choice about where to go next, and every artwork tells you why it&#39;s there.</p>
+    <div class="legend">
+      <i>↑</i><div><b>More like this</b><br><span style="color:#555;font-size:14px">The closest work on the current link</span></div>
+      <i>← →</i><div><b>Change the link</b><br><span style="color:#555;font-size:14px">Looks like, color, composition, era, size, artist, donor</span></div>
+      <i>↓</i><div><b>The opposite</b><br><span style="color:#555;font-size:14px">About as far as the current link can go</span></div>
+    </div>
+    <div class="go"><button type="button" id="startP">Start with a painting</button><button type="button" class="p" id="startAny">Surprise me</button></div>
+    <p class="fine" id="dataNote"></p>
+  </div>
+</div>
+<div class="sheet" id="trail" role="dialog" aria-modal="true" aria-labelledby="trailH">
+  <div class="panel">
+    <button class="x" type="button" id="trailClose">Close</button>
+    <h2 id="trailH">Your trail</h2>
+    <p id="trailSub">Tap any work to branch off from there.</p>
+    <div id="trailList"></div>
+  </div>
+</div>
+<div class="sheet" id="about" role="dialog" aria-modal="true" aria-labelledby="aboutH">
+  <div class="panel">
+    <button class="x" type="button" id="aboutClose">Close</button>
+    <h2 id="aboutH">How it works</h2>
+    <p><b>Looks like</b> uses CLIP, an image model, to compare what works show and how they&#39;re made. <b>Color</b> and <b>Composition</b> compare a 4×4 grid of colors and the direction of edges in each image. <b>Era</b>, <b>Size</b>, <b>Artist</b> and <b>Donor</b> use the Gallery&#39;s catalogue, then pick the closest-looking match among works that qualify.</p>
+    <p>The opposite is chosen at random from the works furthest away on the current link, so it changes each time. The reasons are written by rules from the data, not by a person, and can be wrong.</p>
+    <p class="fine">Images: Courtesy National Gallery of Art, Washington. Some images may not be open access and may be protected by copyright. Catalogue data: NGA Open Data (CC0). This site is an independent concept not endorsed by the National Gallery of Art.</p>
+  </div>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LINKS = [
+  {k:"look", n:"Looks like"}, {k:"color", n:"Color"}, {k:"comp", n:"Composition"},
+  {k:"era", n:"Era"}, {k:"size", n:"Size"}, {k:"artist", n:"Artist"}, {k:"donor", n:"Donor"}];
+let D, W, N, CLIP, COL, HUB, IIIF, DIM, FEAT;
+let cur = -1, link = 0, seen = new Set(), trail = [], lastArtist = "";
+
+const img = (w, s) => IIIF + w.u + "/full/" + s + "/0/default.jpg";
+const ngaURL = w => "https://www.nga.gov/artworks/" + w.id;
+const toast = msg => { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 2600); };
+
+async function load() {
+  $("why").textContent = "Loading the collection…";
+  const [meta, c, col, hub] = await Promise.all([
+    fetch("data/works.json").then(r => r.json()),
+    fetch("data/clip.bin").then(r => r.arrayBuffer()),
+    fetch("data/color.bin").then(r => r.arrayBuffer()),
+    fetch("data/hub.bin").then(r => r.arrayBuffer())]);
+  D = meta; W = meta.works; N = W.length; IIIF = meta.iiif; DIM = meta.dim; FEAT = meta.feat;
+  const q = new Int8Array(c); CLIP = new Float32Array(N * DIM);
+  for (let i = 0; i < N; i++) {
+    let s = 0; for (let d = 0; d < DIM; d++) { const v = q[i * DIM + d]; s += v * v; }
+    s = 1 / Math.sqrt(s || 1); for (let d = 0; d < DIM; d++) CLIP[i * DIM + d] = q[i * DIM + d] * s;
+  }
+  COL = new Uint8Array(col); HUB = Float32Array.from(new Uint8Array(hub), v => v / 255);
+  prep();
+  $("dataNote").textContent = N.toLocaleString() + " works from the National Gallery of Art: paintings, prints, drawings and photographs.";
+}
+
+// ---- per-work features derived from the colour descriptor
+let PAL, LZ, EDGE, ASP, AREA, WORDS, DF;
+function prep() {
+  const G = D.grid * D.grid;
+  PAL = new Float32Array(N * 3); LZ = new Float32Array(N * G); EDGE = new Float32Array(N * D.bins);
+  ASP = new Float32Array(N); AREA = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    const o = i * FEAT; let L = 0, A = 0, B = 0;
+    const ls = [];
+    for (let k = 0; k < G; k++) { const l = COL[o + 3 * k] / 2.55; ls.push(l); L += l; A += COL[o + 3 * k + 1] - 128; B += COL[o + 3 * k + 2] - 128; }
+    PAL[3 * i] = L / G; PAL[3 * i + 1] = A / G; PAL[3 * i + 2] = B / G;
+    const m = L / G; let sd = 0; for (const l of ls) sd += (l - m) ** 2; sd = Math.sqrt(sd / G) || 1;
+    for (let k = 0; k < G; k++) LZ[i * G + k] = (ls[k] - m) / sd;
+    for (let b = 0; b < D.bins; b++) EDGE[i * D.bins + b] = COL[o + 3 * G + b] / 255;
+    const w = W[i]; ASP[i] = Math.log((w.w || 1) / (w.h || 1));
+    AREA[i] = w.cm && w.cm.length >= 2 ? w.cm[0] * w.cm[1] : 0;
+  }
+  // words in the visual descriptions, for "Looks like" reasons
+  const STOP = new Set("this that with from their there they them into over under while which where have has been being these those each other some such than then very more most also only just about around across behind below above between against along among upon onto your ours shown seen appears appear appearing painting painted drawing drawn print printed photograph photo image vertical horizontal square portrait landscape artwork picture scene composition left right center centre corner edge edges background foreground middle area areas side sides front back near small large long short wide tall thin thick light dark pale deep bright white black gray grey brown blue green yellow orange purple pink tan cream beige ivory gold golden silver rose red one two three four five many several part parts top bottom upper lower half shape shapes line lines lined form forms color colors colored colour colours tones tone shades shade like looks looking face faces facing toward towards slightly mostly nearly almost wears wearing still dozen dozens hundred hundreds couple several group groups rows row there's it's nearby another inside outside beneath within behind".split(" "));
+  WORDS = W.map(w => new Set((w.alt || "").toLowerCase().match(/[a-z]{4,}/g)?.filter(x => !STOP.has(x)).map(x => x.replace(/s$/, "")) || []));
+  DF = new Map(); for (const s of WORDS) for (const x of s) DF.set(x, (DF.get(x) || 0) + 1);
+}
+
+// ---- similarity on each link: higher is closer
+function clipSims(i) {
+  const s = new Float32Array(N), o = i * DIM;
+  for (let j = 0; j < N; j++) { let v = 0; const p = j * DIM; for (let d = 0; d < DIM; d++) v += CLIP[o + d] * CLIP[p + d]; s[j] = v; }
+  return s;
+}
+function colorDist(i, j) {
+  const G = D.grid * D.grid, a = i * FEAT, b = j * FEAT; let t = 0;
+  for (let k = 0; k < G; k++) {
+    const dl = (COL[a + 3 * k] - COL[b + 3 * k]) / 2.55 * 0.5, da = COL[a + 3 * k + 1] - COL[b + 3 * k + 1], db = COL[a + 3 * k + 2] - COL[b + 3 * k + 2];
+    t += Math.sqrt(dl * dl + da * da + db * db);
+  }
+  const pl = (PAL[3*i]-PAL[3*j]) * 0.5, pa = PAL[3*i+1]-PAL[3*j+1], pb = PAL[3*i+2]-PAL[3*j+2];
+  return t / G + 2 * Math.sqrt(pl*pl + pa*pa + pb*pb);
+}
+function compDist(i, j) {
+  const G = D.grid * D.grid; let l = 0, e = 0;
+  for (let k = 0; k < G; k++) l += (LZ[i*G+k] - LZ[j*G+k]) ** 2;
+  for (let b = 0; b < D.bins; b++) e += (EDGE[i*D.bins+b] - EDGE[j*D.bins+b]) ** 2;
+  return Math.sqrt(l / G) + 3 * Math.sqrt(e) + 0.8 * Math.abs(ASP[i] - ASP[j]);
+}
+// returns {score: Float32Array (higher = closer), ok: j => bool, far: Float32Array (higher = further) }
+function space(k, i) {
+  const w = W[i], cs = clipSims(i), sc = new Float32Array(N), far = new Float32Array(N);
+  let ok = () => true, okFar = j => true;
+  for (let j = 0; j < N; j++) {
+    if (k === "look") { sc[j] = cs[j] - 0.15 * HUB[j]; far[j] = -cs[j]; }
+    else if (k === "color") { const d = colorDist(i, j); sc[j] = -d; far[j] = d; }
+    else if (k === "comp") { const d = compDist(i, j); sc[j] = -d; far[j] = d; }
+    else { sc[j] = cs[j] - 0.1 * HUB[j]; far[j] = -cs[j]; }
+  }
+  if (k === "era") {
+    ok = j => W[j].y && w.y && Math.abs(W[j].y - w.y) <= 10;
+    for (let j = 0; j < N; j++) far[j] = W[j].y && w.y ? Math.abs(W[j].y - w.y) : -1e9;
+  } else if (k === "size") {
+    ok = j => AREA[i] && AREA[j] && Math.abs(Math.log(AREA[j] / AREA[i])) < 0.2;
+    for (let j = 0; j < N; j++) far[j] = AREA[i] && AREA[j] ? Math.abs(Math.log(AREA[j] / AREA[i])) : -1e9;
+  } else if (k === "artist") {
+    const anon = /^(unknown|anonymous)/i.test(w.a || "");
+    ok = j => !anon && W[j].a === w.a; okFar = j => W[j].a !== w.a;
+  } else if (k === "donor") {
+    ok = j => w.cl && W[j].cl === w.cl; okFar = j => W[j].cl !== w.cl;
+  }
+  return {score: sc, ok, far, okFar};
+}
+
+function pickUp(k, i) {
+  const s = space(k, i); let best = -1, bv = -1e9, alt = -1, av = -1e9;
+  for (let j = 0; j < N; j++) {
+    if (j === i || seen.has(j) || !s.ok(j)) continue;
+    const v = s.score[j];
+    const same = k !== "artist" && (W[j].a === W[i].a || W[j].a === lastArtist || W[j].t === W[i].t);
+    if (same) { if (v > av) { av = v; alt = j; } continue; }
+    if (k === "artist" && W[j].t === W[i].t && v - 0.5 > bv) { if (v > av) { av = v; alt = j; } continue; }
+    if (v > bv) { bv = v; best = j; }
+  }
+  return best >= 0 ? best : alt;
+}
+function pickDown(k, i) {
+  const s = space(k, i), c = [];
+  for (let j = 0; j < N; j++) if (j !== i && !seen.has(j) && s.okFar(j) && s.far[j] > -1e8) c.push(j);
+  if (!c.length) return -1;
+  c.sort((a, b) => s.far[b] - s.far[a]);
+  const top = c.slice(0, Math.max(5, Math.round(c.length * 0.01)));
+  return top[Math.floor(Math.random() * top.length)];
+}
+
+// ---- reasons, written by rules from the data
+function palWords(i) {
+  const L = PAL[3*i], a = PAL[3*i+1], b = PAL[3*i+2], ch = Math.hypot(a, b), out = [];
+  out.push(b + a * 0.5 > 10 ? "warm" : b < 2 ? "cool" : "neutral");
+  out.push(L > 62 ? "light" : L < 38 ? "dark" : "mid-toned");
+  out.push(ch > 24 ? "vivid" : ch < 10 ? "muted" : "soft");
+  return out;
+}
+function layoutWords(i) {
+  const G = D.grid, z = k => LZ[i * G * G + k];
+  let top = 0, bot = 0, mid = 0, side = 0;
+  for (let x = 0; x < G; x++) { top += z(x); bot += z((G - 1) * G + x); }
+  for (const r of [1, 2]) for (const c of [1, 2]) mid += z(r * G + c);
+  for (let r = 0; r < G; r++) side += z(r * G) + z(r * G + G - 1);
+  const opts = [["light at the top", top], ["light at the bottom", bot], ["a bright center", mid * 2], ["light around the edges", side / 2]];
+  opts.sort((p, q) => q[1] - p[1]);
+  const e = k => EDGE[i * D.bins + k];
+  const vert = e(0) + e(7), hor = e(3) + e(4), diag = e(1) + e(2) + e(5) + e(6);
+  const lines = vert > hor * 1.2 && vert > diag / 2 ? "strong verticals" : hor > vert * 1.2 && hor > diag / 2 ? "strong horizontals" : diag > (vert + hor) * 1.3 ? "lots of diagonals" : "mixed directions";
+  return [opts[0][0], lines];
+}
+const yrs = n => n === 1 ? "1 year" : n + " years";
+const cmTxt = w => w.cm && w.cm.length >= 2 ? Math.round(w.cm[0]) + " × " + Math.round(w.cm[1]) + " cm" : "";
+function reason(k, from, to, opp) {
+  const a = W[from], b = W[to];
+  if (k === "look") {
+    if (opp) return "As far from the last work as the image model can find.";
+    const sh = [...WORDS[from]].filter(x => WORDS[to].has(x)).sort((p, q) => DF.get(p) - DF.get(q)).slice(0, 2);
+    return sh.length ? "Close in what it shows and how it's made. Both descriptions mention " + sh.map(x => "“" + x + "”").join(" and ") + "." : "Close in what it shows and how it's made, according to the image model.";
+  }
+  if (k === "color") {
+    const p = palWords(to), q = palWords(from);
+    return opp ? "Opposite palette: " + p.join(", ") + ", where the last was " + q.join(", ") + "." : "A similar palette: " + p.join(", ") + ".";
+  }
+  if (k === "comp") {
+    const p = layoutWords(to), q = layoutWords(from);
+    return opp ? "Opposite layout: " + p.join(" and ") + ", where the last had " + q.join(" and ") + "." : "A similar layout: " + p.join(" and ") + ".";
+  }
+  if (k === "era") {
+    const d = Math.abs(a.y - b.y);
+    if (opp) return "Made " + yrs(d) + " apart: " + (b.d || b.y) + ", against " + (a.d || a.y) + ".";
+    return d === 0 ? "Made the same year (" + b.y + ") and the closest-looking work from then." : "Made within " + yrs(d) + " (" + (b.d || b.y) + ") and the closest-looking work from then.";
+  }
+  if (k === "size") {
+    const r = AREA[to] / AREA[from];
+    if (opp) return r > 1 ? "About " + Math.round(r) + " times bigger by area: " + cmTxt(b) + "." : "About " + Math.round(1 / r) + " times smaller by area: " + cmTxt(b) + ".";
+    return "Nearly the same size (" + cmTxt(b) + ") and the closest-looking work that size.";
+  }
+  if (k === "artist") return opp ? "A different artist, and as different as the image model can find." : "Another work by " + b.a + ".";
+  if (k === "donor") return opp ? "A different donor (" + b.cl + "), and as different as the image model can find." : "Same credit line: " + b.cl + ". The closest-looking work it brought.";
+  return "";
+}
+
+// ---- rendering
+function chips() {
+  $("chips").innerHTML = LINKS.map((l, i) => `<button class="chip" type="button" data-i="${i}" aria-pressed="${i === link}">${esc(l.n)}</button>`).join("");
+  $("chips").querySelector('[aria-pressed=true]')?.scrollIntoView({block: "nearest", inline: "center"});
+}
+function show(i, kick, why) {
+  const w = W[i]; cur = i; seen.add(i);
+  const im = $("img"); im.classList.remove("ok");
+  $("pic").style.backgroundImage = `url("${img(w, "!200,200")}")`;
+  im.onload = () => im.classList.add("ok"); im.onerror = () => {};
+  im.src = img(w, "!1200,1200"); im.alt = w.alt ? w.alt : w.t;
+  $("kick").textContent = kick; $("why").textContent = why;
+  $("ttl").textContent = w.t;
+  $("meta").innerHTML = esc([w.a, w.d, w.c].filter(Boolean).join(", ")) + ` · <a href="${ngaURL(w)}" target="_blank" rel="noopener">View at nga.gov</a>`;
+  $("trailN").textContent = trail.length;
+  try { history.replaceState(null, "", "?w=" + w.id + "&l=" + LINKS[link].k); } catch (e) {}
+  // warm the cache for the most likely next swipe
+  setTimeout(() => { const n = pickUp(LINKS[link].k, cur); if (n >= 0) new Image().src = img(W[n], "!1200,1200"); }, 50);
+}
+function go(dir) {
+  if (cur < 0) return;
+  if (dir === "left" || dir === "right") { link = (link + (dir === "right" ? 1 : LINKS.length - 1)) % LINKS.length; chips(); }
+  const k = LINKS[link].k, opp = dir === "down";
+  const j = opp ? pickDown(k, cur) : pickUp(k, cur);
+  if (j < 0) {
+    card.style.transform = ""; card.style.opacity = 1;
+    toast(k === "artist" ? "No other works by " + W[cur].a + " here. Try another link." : k === "donor" ? "No other works from this gift here." : "Nothing else on this link. Try another.");
+    return;
+  }
+  const from = cur, kick = opp ? "THE OPPOSITE · " + LINKS[link].n.toUpperCase() : "LINKED BY " + LINKS[link].n.toUpperCase();
+  const why = reason(k, from, j, opp);
+  lastArtist = W[from].a;
+  trail.push({i: j, dir, link, why});
+  fly(dir, () => show(j, kick, why));
+  const b = document.querySelector(`[data-go=${dir}]`); b.classList.add("flash"); setTimeout(() => b.classList.remove("flash"), 350);
+}
+function start(any) {
+  $("intro").classList.remove("on");
+  const pool = W.map((w, i) => i).filter(i => any || W[i].c === "Painting");
+  const i = pool[Math.floor(Math.random() * pool.length)];
+  trail = [{i, dir: "start", link, why: "Where you started."}];
+  show(i, "WHERE YOU STARTED", "Swipe, or use the buttons below, to choose where to go next.");
+}
+
+// ---- card motion and swipes
+const card = $("card"), reduce = matchMedia("(prefers-reduced-motion: reduce)");
+function fly(dir, then) {
+  if (reduce.matches) { then(); return; }
+  const v = {up: [0, -1], down: [0, 1], left: [1, 0], right: [-1, 0]}[dir];
+  const tag = $("tag"); tag.textContent = {up: "↑ More like this", down: "↓ Opposite", left: "← " + LINKS[link].n, right: "→ " + LINKS[link].n}[dir]; tag.style.opacity = 1;
+  card.style.transform = `translate(${v[0] * 120}%, ${v[1] * 110}%) rotate(${v[0] * -8}deg)`; card.style.opacity = 0;
+  setTimeout(() => {
+    card.classList.add("drag"); card.style.transform = `translate(${-v[0] * 30}%, ${-v[1] * 20}%)`;
+    then(); tag.style.opacity = 0;
+    requestAnimationFrame(() => requestAnimationFrame(() => { card.classList.remove("drag"); card.style.transform = ""; card.style.opacity = 1; }));
+  }, 260);
+}
+let sx = 0, sy = 0, dragging = false;
+card.addEventListener("pointerdown", e => { if (e.target.closest("a")) return; dragging = true; sx = e.clientX; sy = e.clientY; card.classList.add("drag"); card.setPointerCapture(e.pointerId); });
+card.addEventListener("pointermove", e => { if (!dragging) return; const dx = e.clientX - sx, dy = e.clientY - sy; card.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx / 30}deg)`; });
+const end = e => {
+  if (!dragging) return; dragging = false; card.classList.remove("drag");
+  const dx = e.clientX - sx, dy = e.clientY - sy, ax = Math.abs(dx), ay = Math.abs(dy);
+  if (Math.max(ax, ay) < 70) { card.style.transform = ""; return; }
+  // dragging the card left reveals the next link to the right, like turning a page
+  go(ay > ax ? (dy < 0 ? "up" : "down") : (dx < 0 ? "right" : "left"));
+};
+card.addEventListener("pointerup", end); card.addEventListener("pointercancel", () => { dragging = false; card.classList.remove("drag"); card.style.transform = ""; });
+document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
+addEventListener("keydown", e => {
+  if (document.querySelector(".sheet.on") || e.target.closest("input,textarea")) return;
+  const m = {ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right"}[e.key];
+  if (m) { e.preventDefault(); go(m); }
+});
+$("prevLink").onclick = () => go("left"); $("nextLink").onclick = () => go("right");
+$("chips").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return; const i = +b.dataset.i; if (i === link) return;
+  const d = i > link ? "right" : "left"; link = (i + (d === "right" ? -1 : 1) + LINKS.length) % LINKS.length; go(d);
+});
+
+// ---- trail
+const ARROW = {start: "•", up: "↑", down: "↓", left: "←", right: "→", branch: "↳"};
+function openTrail() {
+  $("trailSub").textContent = trail.length + (trail.length === 1 ? " work" : " works") + ", " + new Set(trail.filter(t => t.dir !== "start" && t.dir !== "branch").map(t => t.link)).size + " kinds of link. Tap any work to branch off from there.";
+  $("trailList").innerHTML = trail.map((t, n) => {
+    const w = W[t.i], how = t.dir === "start" ? "Where you started" : t.dir === "branch" ? "Branched back here" : (t.dir === "down" ? "Opposite · " : "") + LINKS[t.link].n;
+    return `<button class="row" type="button" data-n="${n}" aria-current="${t.i === cur && n === trail.length - 1}"><img src="${img(w, "!200,200")}" alt=""><div><b>${esc(w.t)}</b><span>${ARROW[t.dir]} ${esc(how)} · ${esc(w.a || "")}</span></div></button>`;
+  }).join("");
+  $("trail").classList.add("on"); $("trailClose").focus();
+}
+$("trailBtn").onclick = openTrail;
+$("trailList").addEventListener("click", e => {
+  const r = e.target.closest(".row"); if (!r) return; const t = trail[+r.dataset.n];
+  $("trail").classList.remove("on");
+  if (t.i === cur) return;
+  trail.push({i: t.i, dir: "branch", link, why: "Branched back here."});
+  show(t.i, "BRANCHED BACK", "You came back here from your trail. Pick a new direction.");
+});
+$("trailClose").onclick = () => $("trail").classList.remove("on");
+$("aboutBtn").onclick = () => { $("about").classList.add("on"); $("aboutClose").focus(); };
+$("aboutClose").onclick = () => $("about").classList.remove("on");
+document.querySelectorAll(".sheet").forEach(s => s.addEventListener("click", e => { if (e.target === s && s.id !== "intro") s.classList.remove("on"); }));
+addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".sheet.on").forEach(s => s.id !== "intro" && s.classList.remove("on")); });
+$("startP").onclick = () => start(false); $("startAny").onclick = () => start(true);
+
+load().then(() => {
+  chips();
+  const qs = new URLSearchParams(location.search), id = +qs.get("w"), lk = LINKS.findIndex(l => l.k === qs.get("l"));
+  if (lk >= 0) { link = lk; chips(); }
+  const i = id ? W.findIndex(w => w.id === id) : -1;
+  if (i >= 0) { trail = [{i, dir: "start", link, why: ""}]; show(i, "WHERE YOU STARTED", "Swipe, or use the buttons below, to choose where to go next."); }
+  else $("intro").classList.add("on");
+}).catch(e => { $("why").textContent = "Couldn't load the collection data. Try reloading."; console.error(e); });
+}
+</script>
+</body>
+</html>
