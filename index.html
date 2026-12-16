@@ -89,80 +89,118 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset
     <p class="note" id="dataNote"></p>
   </section>
   <div class="how">
-    <div><b>Swipe or tap</b>Drag the artwork, use the four buttons, or press the arrow keys.</div>
+    <div><b>Swipe or tap</b>Swipe the card, tap the round buttons, or press the arrow keys. Tap the card for details.</div>
     <div><b>Every reason shows</b>Each work says what links it to the last one.</div>
     <div><b>Keep a trail</b>Every step is saved. Branch off from any of them.</div>
   </div>
 </main>
 
 <style>
-.game{padding-top:14px;padding-bottom:18px}
-.links{display:flex;align-items:center;gap:8px;margin-bottom:12px}
-.links .arrow{flex:none;width:44px;padding:0;justify-content:center;box-shadow:none}
-.chips{flex:1;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:3px 2px 7px}
+.game{max-width:520px;margin:0 auto;padding:10px 14px 14px;display:flex;flex-direction:column;height:calc(100svh - 60px);min-height:560px}
+.links{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.links .arrow{flex:none;width:40px;min-height:40px;padding:0;justify-content:center;box-shadow:none;border-radius:20px}
+.chips{flex:1;display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;scroll-snap-align:center;padding:8px 14px;min-height:40px;font-size:14px;box-shadow:none}
-.chip[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:0 3px 0 0 #999}
-.stage{position:relative;touch-action:none}
-.panel{--side:300px;background:var(--yellow);border:var(--line);border-radius:var(--r);box-shadow:var(--lift);padding:clamp(12px,2vw,20px);display:grid;grid-template-columns:var(--side) minmax(0,1fr);grid-template-areas:"card art";gap:20px;align-items:start;will-change:transform;transition:transform .32s ease,opacity .32s ease;user-select:none;-webkit-user-select:none;cursor:grab}
-.panel.drag{transition:none;cursor:grabbing}
-.info{grid-area:card;background:#fff;border:var(--line);border-radius:var(--r);box-shadow:var(--lift);padding:16px;display:flex;flex-direction:column;gap:8px}
-.kick{align-self:flex-start;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;border:var(--line);border-radius:6px;padding:4px 8px;background:#fff}
-.panel[data-act=up] .kick{background:var(--mint)}
-.panel[data-act=left] .kick,.panel[data-act=right] .kick{background:var(--sky)}
-.panel[data-act=down] .kick{background:var(--red);color:#fff}
-.why{font-weight:900;font-size:21px;letter-spacing:-.04em;line-height:1.15}
-.ttl{font-weight:700;font-size:17px;letter-spacing:-.02em;line-height:1.25;border-top:var(--line);padding-top:10px;margin-top:4px}
-.meta{font-size:14px;color:var(--soft)}
-.meta a{color:var(--ink);font-weight:700}
-.mat{grid-area:art;justify-self:center;background:var(--mat);border:var(--line);border-radius:4px;padding:clamp(8px,1.4vw,14px);box-shadow:var(--lift);width:100%}
-.pic{position:relative;height:min(58svh,620px);background:#d8d2c4 center/contain no-repeat}
-.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;opacity:0;transition:opacity .25s;pointer-events:none;-webkit-user-drag:none}
-.pic img.ok{opacity:1}
-.tag{position:absolute;top:10px;left:10px;padding:6px 10px;border:var(--line);border-radius:7px;background:#fff;font-weight:900;font-size:15px;letter-spacing:-.02em;box-shadow:0 3px 0 0 var(--ink);opacity:0;transition:opacity .15s}
-.toast{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:#fff;border:var(--line);border-radius:8px;box-shadow:var(--lift);padding:10px 14px;font-weight:700;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;width:max-content;max-width:90%;z-index:4}
+.chip{flex:none;scroll-snap-align:center;padding:6px 14px;min-height:36px;font-size:14px;box-shadow:none;border-radius:18px}
+.chip[aria-pressed=true]{background:var(--yellow)}
+.deck{position:relative;flex:1;min-height:0;touch-action:none}
+.cardx{position:absolute;inset:0;border:var(--line);border-radius:18px;overflow:hidden;background:#2a2826;box-shadow:0 6px 0 0 var(--ink);user-select:none;-webkit-user-select:none}
+.cardx .bg{position:absolute;inset:-30px;background:center/cover no-repeat;filter:blur(26px) brightness(.55);transform:scale(1.1)}
+.cardx .ph{position:absolute;left:0;right:0;top:0;bottom:120px;display:grid;place-items:center;padding:16px}
+.cardx .ph img{max-width:100%;max-height:100%;object-fit:contain;display:block;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;transition:opacity .25s;-webkit-user-drag:none;pointer-events:none}
+.cardx .ph img.ok{opacity:1}
+.cardx .shade{position:absolute;left:0;right:0;bottom:0;height:62%;background:linear-gradient(to top,rgba(10,10,10,.95) 0%,rgba(10,10,10,.85) 30%,rgba(10,10,10,0) 100%);pointer-events:none}
+.back{transform:translateY(14px) scale(.95);opacity:.85}
+.front{will-change:transform;transition:transform .3s ease,opacity .3s ease;cursor:grab;z-index:2}
+.front.drag{transition:none;cursor:grabbing}
+.txt{position:absolute;left:0;right:0;bottom:0;padding:16px 18px 18px;color:#fff;display:flex;flex-direction:column;gap:6px}
+.kick{align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;border:2px solid #fff;border-radius:6px;padding:3px 8px;color:#fff}
+.front[data-act=up] .kick{background:var(--mint);color:var(--ink);border-color:var(--ink)}
+.front[data-act=left] .kick,.front[data-act=right] .kick{background:var(--sky);color:var(--ink);border-color:var(--ink)}
+.front[data-act=down] .kick{background:var(--red);border-color:var(--red)}
+.ttlrow{display:flex;align-items:flex-end;gap:10px}
+.ttl{flex:1;font-weight:900;font-size:26px;letter-spacing:-.05em;line-height:1.02;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.who{font-size:15px;color:#e8e4dc}
+.why{font-size:15px;line-height:1.35;color:#fff;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ibtn{flex:none;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;justify-content:center;box-shadow:none;font-weight:900;font-family:Georgia,serif;font-size:20px}
+.stamp{position:absolute;z-index:3;padding:8px 14px;border:4px solid;border-radius:10px;font-weight:900;font-size:24px;letter-spacing:-.03em;text-transform:uppercase;opacity:0;pointer-events:none;background:rgba(255,255,255,.92)}
+.st-up{left:50%;bottom:150px;transform:translateX(-50%) rotate(-4deg);color:#0f6b5c;border-color:#0f6b5c}
+.st-down{left:50%;top:22px;transform:translateX(-50%) rotate(3deg);color:var(--red);border-color:var(--red)}
+.st-right{right:18px;top:30px;transform:rotate(10deg);color:#1660a8;border-color:#1660a8}
+.st-left{left:18px;top:30px;transform:rotate(-10deg);color:#1660a8;border-color:#1660a8}
+.hint{position:absolute;left:0;right:0;top:38%;z-index:4;pointer-events:none;display:flex;justify-content:center}
+.hint span{padding:10px 16px;border-radius:22px;background:var(--yellow);border:var(--line);font-weight:900;font-size:18px;letter-spacing:-.02em;box-shadow:0 4px 0 0 var(--ink);animation:nudge 1.8s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+.acts{display:flex;justify-content:center;align-items:center;gap:16px;padding:16px 0 4px}
+.acts button{border-radius:50%;padding:0;justify-content:center;font-weight:900}
+.acts .b-down{width:60px;height:60px;font-size:26px;color:var(--red)}
+.acts .b-left,.acts .b-right{width:48px;height:48px;min-height:48px;font-size:20px;background:var(--sky)}
+.acts .b-up{width:72px;height:72px;font-size:32px;background:var(--mint)}
+.acts button.flash{transform:translateY(3px) scale(.95);box-shadow:0 1px 0 0 var(--ink)}
+.acts small{display:block}
+.legend{display:flex;justify-content:center;gap:16px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.legend span{width:60px;text-align:center}.legend span:nth-child(2),.legend span:nth-child(3){width:48px}.legend span:last-child{width:72px}
+.coach{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);width:min(92vw,420px);background:#fff;border:var(--line);border-radius:14px;box-shadow:0 6px 0 0 var(--ink);padding:16px 18px;z-index:20;display:grid;grid-template-columns:48px minmax(0,1fr);gap:4px 14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.coach.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.coach .ic{grid-row:span 2;width:48px;height:48px;border-radius:50%;border:var(--line);display:grid;place-items:center;font-weight:900;font-size:22px}
+.coach b{font-weight:900;font-size:20px;letter-spacing:-.04em}
+.coach p{margin:0;font-size:15px;line-height:1.4}
+.coach .ok{grid-column:2;justify-self:start;margin-top:8px;background:var(--ink);color:#fff}
+.toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#fff;border:var(--line);border-radius:8px;box-shadow:var(--lift);padding:10px 14px;font-weight:700;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;width:max-content;max-width:90%;z-index:6}
 .toast.on{opacity:1}
-.ctl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
-.ctl button{flex-direction:column;justify-content:center;gap:4px;padding:10px 6px;font-size:14px;min-height:64px}
-.ctl button span{font-size:22px;line-height:1;font-weight:900}
-.ctl [data-go=up]{background:var(--mint)}
-.ctl [data-go=left],.ctl [data-go=right]{background:var(--sky)}
-.ctl [data-go=down] span{color:var(--red)}
-.ctl button.flash{transform:translateY(3px);box-shadow:0 1px 0 0 var(--ink)}
-@media(max-width:820px){
-  .panel{grid-template-columns:1fr;grid-template-areas:"art" "card";gap:12px}
-  .pic{height:min(38svh,400px)}
-  .game{padding-top:10px}.links{margin-bottom:8px}.ctl{margin-top:12px;gap:8px}
-  .info{padding:12px 14px;gap:6px}.why{font-size:18px}
-  .ctl button{font-size:12px;min-height:58px}
-}
+.detail dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0 0 16px;font-size:15px}
+.detail dt{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding-top:2px}
+.detail dd{margin:0}
+.detail .whyx{font-weight:900;font-size:21px;letter-spacing:-.04em;line-height:1.2;margin:4px 0 14px}
 </style>
-<main class="game wrap hide" id="game">
+<main class="game hide" id="game">
   <nav class="links" aria-label="What links one work to the next">
     <button class="arrow" id="prevLink" type="button" aria-label="Previous link type">&larr;</button>
     <div class="chips" id="chips"></div>
     <button class="arrow" id="nextLink" type="button" aria-label="Next link type">&rarr;</button>
   </nav>
-  <div class="stage" id="stage">
-    <article class="panel" id="card" data-act="start" aria-live="polite">
-      <div class="info">
+  <div class="deck" id="deck">
+    <div class="cardx back" id="back" aria-hidden="true"><div class="bg" id="backBg"></div><div class="ph"><img id="backImg" alt=""></div><div class="shade"></div></div>
+    <article class="cardx front" id="card" data-act="start" aria-live="polite">
+      <div class="bg" id="bg"></div>
+      <div class="ph"><img id="img" alt=""></div>
+      <div class="shade"></div>
+      <div class="txt">
         <span class="kick" id="kick"></span>
+        <div class="ttlrow"><span class="ttl" id="ttl"></span><button class="ibtn" id="infoBtn" type="button" aria-label="About this artwork">i</button></div>
+        <span class="who" id="who"></span>
         <span class="why" id="why"></span>
-        <span class="ttl" id="ttl"></span>
-        <span class="meta" id="meta"></span>
       </div>
-      <div class="mat"><div class="pic" id="pic"><img id="img" alt=""><span class="tag" id="tag"></span></div></div>
+      <span class="stamp st-up" id="st-up">&uarr; More like this</span>
+      <span class="stamp st-down" id="st-down">&darr; Opposite</span>
+      <span class="stamp st-right" id="st-right"></span>
+      <span class="stamp st-left" id="st-left"></span>
     </article>
+    <div class="hint" id="hint" aria-hidden="true"><span>Swipe me &uarr; &larr; &rarr; &darr;</span></div>
     <div class="toast" id="toast" role="status"></div>
   </div>
-  <div class="ctl" role="group" aria-label="Where to go next">
-    <button type="button" data-go="down"><span>&darr;</span>Opposite</button>
-    <button type="button" data-go="left"><span>&larr;</span>Prev link</button>
-    <button type="button" data-go="right"><span>&rarr;</span>Next link</button>
-    <button type="button" data-go="up"><span>&uarr;</span>More like this</button>
+  <div class="acts" role="group" aria-label="Where to go next">
+    <button type="button" class="b-down" data-go="down" aria-label="Opposite">&darr;</button>
+    <button type="button" class="b-left" data-go="left" aria-label="Previous link">&larr;</button>
+    <button type="button" class="b-right" data-go="right" aria-label="Next link">&rarr;</button>
+    <button type="button" class="b-up" data-go="up" aria-label="More like this">&uarr;</button>
   </div>
+  <div class="legend" aria-hidden="true"><span>Opposite</span><span>Link</span><span>Link</span><span>More like</span></div>
 </main>
-
+<div class="coach" id="coach" role="dialog" aria-live="polite" aria-labelledby="coachT">
+  <span class="ic" id="coachI"></span><b id="coachT"></b><p id="coachP"></p>
+  <button class="ok" type="button" id="coachOk">Got it</button>
+</div>
+<div class="sheet detail" id="detail" role="dialog" aria-modal="true" aria-labelledby="detailH">
+  <div class="box">
+    <button class="x" type="button" id="detailClose">Close</button>
+    <div class="label" id="detailK"></div>
+    <h2 id="detailH"></h2>
+    <p class="whyx" id="detailWhy"></p>
+    <dl id="detailDl"></dl>
+    <a id="detailLink" href="#" target="_blank" rel="noopener" style="font-weight:700">View at nga.gov &rarr;</a>
+  </div>
+</div>
 <style>
 .sheet{position:fixed;inset:0;background:rgba(23,23,23,.55);display:none;z-index:10}
 .sheet.on{display:block}
@@ -199,9 +237,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset
     <h2 id="aboutH">How it works</h2>
     <p><b>Looks like</b> uses CLIP, an image model, to compare what works show and how they&#39;re made. <b>Color</b> and <b>Composition</b> compare a 4×4 grid of colors and the direction of edges in each image. <b>Era</b>, <b>Size</b>, <b>Artist</b> and <b>Donor</b> use the Gallery&#39;s catalogue, then pick the closest-looking match among works that qualify.</p>
     <p>The opposite is chosen at random from the works furthest away on the current link, so it changes each time. The reasons are written by rules from the data, not by a person, and can be wrong.</p>
+    <button type="button" id="tipsReset">Show the swipe tips again</button>
   </div>
 </div>
-<footer class="foot"><div class="wrap"><p><strong>Experimental prototype.</strong> Things may change or break. This experiment is not affiliated with or endorsed by the National Gallery of Art. Images: Courtesy National Gallery of Art, Washington, via its IIIF image service; some may not be open access and may be protected by copyright. Catalogue data: NGA Open Data (CC0). Matches use CLIP and colour descriptors built for Detail Doors.</p></div></footer>
+<footer class="foot" id="foot"><div class="wrap"><p><strong>Experimental prototype.</strong> Things may change or break. This experiment is not affiliated with or endorsed by the National Gallery of Art. Images: Courtesy National Gallery of Art, Washington, via its IIIF image service; some may not be open access and may be protected by copyright. Catalogue data: NGA Open Data (CC0). Matches use CLIP and colour descriptors built for Detail Doors.</p></div></footer>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -380,31 +419,42 @@ function reason(k, from, to, opp) {
 }
 
 // ---- rendering
+const card = $("card"), reduce = matchMedia("(prefers-reduced-motion: reduce)");
+let kickTxt = "", whyTxt = "", nextUp = -1;
 function chips() {
   $("chips").innerHTML = LINKS.map((l, i) => `<button class="chip" type="button" data-i="${i}" aria-pressed="${i === link}">${esc(l.n)}</button>`).join("");
   $("chips").querySelector('[aria-pressed=true]')?.scrollIntoView({block: "nearest", inline: "center"});
+  $("st-right").textContent = "→ " + LINKS[(link + 1) % LINKS.length].n;
+  $("st-left").textContent = "← " + LINKS[(link + LINKS.length - 1) % LINKS.length].n;
+}
+function paint(i, bgEl, imEl) {
+  const w = W[i];
+  bgEl.style.backgroundImage = `url("${img(w, "!200,200")}")`;
+  imEl.classList.remove("ok"); imEl.onload = () => imEl.classList.add("ok");
+  imEl.src = img(w, "!1200,1200"); imEl.alt = w.alt || w.t;
 }
 function show(i, kick, why) {
-  const w = W[i]; cur = i; seen.add(i);
-  const im = $("img"); im.classList.remove("ok");
-  $("pic").style.backgroundImage = `url("${img(w, "!200,200")}")`;
-  im.onload = () => im.classList.add("ok"); im.onerror = () => {};
-  im.src = img(w, "!1200,1200"); im.alt = w.alt ? w.alt : w.t;
+  const w = W[i]; cur = i; seen.add(i); kickTxt = kick; whyTxt = why;
+  paint(i, $("bg"), $("img"));
   $("kick").textContent = kick; $("why").textContent = why;
   $("ttl").textContent = w.t;
-  $("meta").innerHTML = esc([w.a, w.d, w.c].filter(Boolean).join(", ")) + ` · <a href="${ngaURL(w)}" target="_blank" rel="noopener">View at nga.gov</a>`;
+  $("who").textContent = [w.a, w.d].filter(Boolean).join(", ");
   $("trailN").textContent = trail.length;
   try { history.replaceState(null, "", "?w=" + w.id + "&l=" + LINKS[link].k); } catch (e) {}
-  // warm the cache for the most likely next swipe
-  setTimeout(() => { const n = pickUp(LINKS[link].k, cur); if (n >= 0) new Image().src = img(W[n], "!1200,1200"); }, 50);
+  setTimeout(peek, 30);
+}
+// the card behind is the most likely next work: more like this, on the current link
+function peek() {
+  nextUp = pickUp(LINKS[link].k, cur);
+  if (nextUp >= 0) paint(nextUp, $("backBg"), $("backImg"));
 }
 function go(dir) {
   if (cur < 0) return;
   if (dir === "left" || dir === "right") { link = (link + (dir === "right" ? 1 : LINKS.length - 1)) % LINKS.length; chips(); }
   const k = LINKS[link].k, opp = dir === "down";
-  const j = opp ? pickDown(k, cur) : pickUp(k, cur);
+  const j = opp ? pickDown(k, cur) : (dir === "up" && nextUp >= 0 && !seen.has(nextUp) ? nextUp : pickUp(k, cur));
   if (j < 0) {
-    card.style.transform = ""; card.style.opacity = 1;
+    snap();
     toast(k === "artist" ? "No other works by " + W[cur].a + " here. Try another link." : k === "donor" ? "No other works from this gift here." : "Nothing else on this link. Try another.");
     return;
   }
@@ -412,50 +462,61 @@ function go(dir) {
   const why = reason(k, from, j, opp);
   lastArtist = W[from].a;
   trail.push({i: j, dir, link, why});
+  if (dir !== "up") paint(j, $("backBg"), $("backImg"));
   fly(dir, () => { card.dataset.act = dir; show(j, kick, why); });
-  const b = document.querySelector(`[data-go=${dir}]`); b.classList.add("flash"); setTimeout(() => b.classList.remove("flash"), 350);
+  const b = document.querySelector(`[data-go=${dir}]`); b.classList.add("flash"); setTimeout(() => b.classList.remove("flash"), 250);
+  $("hint").classList.add("hide");
+  coach(dir);
+}
+function stamps(dx, dy) {
+  const ax = Math.abs(dx), ay = Math.abs(dy), v = Math.min(1, Math.max(ax, ay) / 110);
+  $("st-up").style.opacity = ay > ax && dy < 0 ? v : 0;
+  $("st-down").style.opacity = ay > ax && dy > 0 ? v : 0;
+  $("st-right").style.opacity = ax >= ay && dx < 0 ? v : 0;
+  $("st-left").style.opacity = ax >= ay && dx > 0 ? v : 0;
+}
+function snap() { card.classList.remove("drag"); card.style.transform = ""; card.style.opacity = 1; stamps(0, 0); }
+function fly(dir, then) {
+  if (reduce.matches) { then(); chips(); stamps(0, 0); return; }
+  const v = {up: [0, -1], down: [0, 1], left: [1, 0], right: [-1, 0]}[dir];
+  if (dir === "left" || dir === "right") $("st-" + dir).textContent = (dir === "right" ? "→ " : "← ") + LINKS[link].n;
+  stamps(v[0] * 200, v[1] * 200);
+  card.classList.remove("drag");
+  card.style.transform = `translate(${v[0] * 140}%, ${v[1] * 130}%) rotate(${v[0] * -14}deg)`;
+  setTimeout(() => {
+    card.classList.add("drag"); stamps(0, 0);
+    then(); chips();
+    card.style.transform = ""; card.style.opacity = 1;
+    requestAnimationFrame(() => card.classList.remove("drag"));
+  }, 280);
 }
 let teaser = -1;
 function pickTeaser() {
-  const pool = W.map((w, i) => i).filter(i => W[i].c === "Painting");
-  teaser = pool[Math.floor(Math.random() * pool.length)];
+  teaser = W.map((w, i) => i).filter(i => W[i].c === "Painting")[Math.floor(Math.random() * W.filter(w => w.c === "Painting").length)];
   $("teaserPic").style.backgroundImage = `url("${img(W[teaser], "!600,600")}")`;
   $("teaserCap").textContent = W[teaser].t + ", " + (W[teaser].a || "") + (W[teaser].d ? ", " + W[teaser].d : "");
 }
-function start(any) {
-  $("intro").classList.add("hide"); $("game").classList.remove("hide"); scrollTo(0, 0);
-  seen = new Set(); lastArtist = "";
-  const pool = W.map((w, i) => i);
-  const i = any ? pool[Math.floor(Math.random() * N)] : teaser;
-  trail = [{i, dir: "start", link, why: "Where you started."}];
-  card.dataset.act = "start";
-  show(i, "Where you started", "Swipe the artwork, or use the buttons, to choose where to go next.");
+function begin(i) {
+  $("intro").classList.add("hide"); $("game").classList.remove("hide"); $("foot").classList.add("hide"); scrollTo(0, 0);
+  seen = new Set(); lastArtist = ""; trail = [{i, dir: "start", link, why: "Where you started."}];
+  card.dataset.act = "start"; chips();
+  show(i, "Where you started", "Swipe the card to choose where to go next.");
+  if (!tipsSeen().has("intro")) $("hint").classList.remove("hide"); else $("hint").classList.add("hide");
 }
+function start(any) { begin(any ? Math.floor(Math.random() * N) : teaser); }
 
-// ---- card motion and swipes
-const card = $("card"), reduce = matchMedia("(prefers-reduced-motion: reduce)");
-function fly(dir, then) {
-  if (reduce.matches) { then(); return; }
-  const v = {up: [0, -1], down: [0, 1], left: [1, 0], right: [-1, 0]}[dir];
-  const tag = $("tag"); tag.textContent = {up: "↑ More like this", down: "↓ Opposite", left: "← " + LINKS[link].n, right: "→ " + LINKS[link].n}[dir]; tag.style.opacity = 1;
-  card.style.transform = `translate(${v[0] * 120}%, ${v[1] * 110}%) rotate(${v[0] * -8}deg)`; card.style.opacity = 0;
-  setTimeout(() => {
-    card.classList.add("drag"); card.style.transform = `translate(${-v[0] * 30}%, ${-v[1] * 20}%)`;
-    then(); tag.style.opacity = 0;
-    requestAnimationFrame(() => requestAnimationFrame(() => { card.classList.remove("drag"); card.style.transform = ""; card.style.opacity = 1; }));
-  }, 260);
-}
+// ---- swipes
 let sx = 0, sy = 0, dragging = false;
-card.addEventListener("pointerdown", e => { if (e.target.closest("a") || e.button > 0) return; dragging = true; sx = e.clientX; sy = e.clientY; card.classList.add("drag"); card.setPointerCapture(e.pointerId); });
-card.addEventListener("pointermove", e => { if (!dragging) return; const dx = e.clientX - sx, dy = e.clientY - sy; card.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx / 30}deg)`; });
-const end = e => {
-  if (!dragging) return; dragging = false; card.classList.remove("drag");
+card.addEventListener("pointerdown", e => { if (e.target.closest("button,a") || e.button > 0) return; dragging = true; sx = e.clientX; sy = e.clientY; card.classList.add("drag"); card.setPointerCapture(e.pointerId); });
+card.addEventListener("pointermove", e => { if (!dragging) return; const dx = e.clientX - sx, dy = e.clientY - sy; card.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx / 18}deg)`; stamps(dx, dy); });
+card.addEventListener("pointerup", e => {
+  if (!dragging) return; dragging = false;
   const dx = e.clientX - sx, dy = e.clientY - sy, ax = Math.abs(dx), ay = Math.abs(dy);
-  if (Math.max(ax, ay) < 70) { card.style.transform = ""; return; }
-  // dragging the card left reveals the next link to the right, like turning a page
+  if (Math.max(ax, ay) < 80) { snap(); if (Math.max(ax, ay) < 6) openDetail(); return; }
+  // drag the card left to bring in the next link, like turning a page
   go(ay > ax ? (dy < 0 ? "up" : "down") : (dx < 0 ? "right" : "left"));
-};
-card.addEventListener("pointerup", end); card.addEventListener("pointercancel", () => { dragging = false; card.classList.remove("drag"); card.style.transform = ""; });
+});
+card.addEventListener("pointercancel", () => { dragging = false; snap(); });
 document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
 addEventListener("keydown", e => {
   if (document.querySelector(".sheet.on") || $("game").classList.contains("hide") || e.target.closest("input,textarea")) return;
@@ -467,6 +528,38 @@ $("chips").addEventListener("click", e => {
   const b = e.target.closest(".chip"); if (!b) return; const i = +b.dataset.i; if (i === link) return;
   const d = i > link ? "right" : "left"; link = (i + (d === "right" ? -1 : 1) + LINKS.length) % LINKS.length; go(d);
 });
+
+// ---- first-time helpers, one per move
+const TIPS_KEY = "swm-tips-v1";
+function tipsSeen() { try { return new Set(JSON.parse(localStorage.getItem(TIPS_KEY) || "[]")); } catch (e) { return new Set(coach.mem || []); } }
+function markTip(t) { const s = tipsSeen(); s.add(t); coach.mem = [...s]; try { localStorage.setItem(TIPS_KEY, JSON.stringify([...s])); } catch (e) {} }
+function coach(dir) {
+  const key = dir === "left" || dir === "right" ? "side" : dir;
+  markTip("intro");
+  if (tipsSeen().has(key)) return;
+  markTip(key);
+  const ln = LINKS[link].n, T = {
+    up: ["↑", "var(--mint)", "More like this", `You got the closest match on the current link, ${ln}. Keep swiping up to go deeper down this path.`],
+    down: ["↓", "var(--red)", "The opposite", `You jumped to a work about as far away as ${ln} allows. It's picked at random from the furthest few, so it's different every time.`],
+    side: [dir === "right" ? "→" : "←", "var(--sky)", "New link: " + ln, `Swiping sideways changes what connects one work to the next. The yellow chip at the top shows the link you're on now.`]}[key];
+  $("coachI").textContent = T[0]; $("coachI").style.background = T[1]; $("coachI").style.color = key === "down" ? "#fff" : "var(--ink)";
+  $("coachT").textContent = T[2]; $("coachP").textContent = T[3];
+  $("coach").classList.add("on");
+  clearTimeout(coach.h); coach.h = setTimeout(() => $("coach").classList.remove("on"), 9000);
+}
+$("coachOk").onclick = () => $("coach").classList.remove("on");
+
+// ---- details
+function openDetail() {
+  if (cur < 0) return; const w = W[cur];
+  $("detailK").textContent = kickTxt; $("detailH").textContent = w.t; $("detailWhy").textContent = whyTxt;
+  const rows = [["Artist", w.a], ["Date", w.d], ["Type", w.c], ["Medium", w.m], ["Size", cmTxt(w)], ["Credit", w.cl]].filter(r => r[1]);
+  $("detailDl").innerHTML = rows.map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("");
+  $("detailLink").href = ngaURL(w);
+  $("detail").classList.add("on"); $("detailClose").focus();
+}
+$("infoBtn").onclick = openDetail;
+$("detailClose").onclick = () => $("detail").classList.remove("on");
 
 // ---- trail
 const ARROW = {start: "•", up: "↑", down: "↓", left: "←", right: "→", branch: "↳"};
@@ -490,17 +583,17 @@ $("trailList").addEventListener("click", e => {
 $("trailClose").onclick = () => $("trail").classList.remove("on");
 $("aboutBtn").onclick = () => { $("about").classList.add("on"); $("aboutClose").focus(); };
 $("aboutClose").onclick = () => $("about").classList.remove("on");
+$("tipsReset").onclick = () => { try { localStorage.removeItem(TIPS_KEY); } catch (e) {} coach.mem = []; $("about").classList.remove("on"); if (!$("game").classList.contains("hide")) $("hint").classList.remove("hide"); toast("Tips will show again."); };
 document.querySelectorAll(".sheet").forEach(s => s.addEventListener("click", e => { if (e.target === s) s.classList.remove("on"); }));
-addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".sheet.on").forEach(s => s.classList.remove("on")); });
-$("homeBtn").onclick = () => { $("game").classList.add("hide"); $("intro").classList.remove("hide"); if (W) pickTeaser(); };
+addEventListener("keydown", e => { if (e.key === "Escape") { document.querySelectorAll(".sheet.on").forEach(s => s.classList.remove("on")); $("coach").classList.remove("on"); } });
+$("homeBtn").onclick = () => { $("game").classList.add("hide"); $("intro").classList.remove("hide"); $("foot").classList.remove("hide"); if (W) pickTeaser(); };
 $("startP").onclick = () => start(false); $("startAny").onclick = () => start(true);
 
 load().then(() => {
-  chips();
   const qs = new URLSearchParams(location.search), id = +qs.get("w"), lk = LINKS.findIndex(l => l.k === qs.get("l"));
-  if (lk >= 0) { link = lk; chips(); }
+  if (lk >= 0) link = lk;
   const i = id ? W.findIndex(w => w.id === id) : -1;
-  if (i >= 0) { $("intro").classList.add("hide"); $("game").classList.remove("hide"); trail = [{i, dir: "start", link, why: ""}]; show(i, "Where you started", "Swipe the artwork, or use the buttons, to choose where to go next."); }
+  if (i >= 0) begin(i);
 }).catch(e => { $("teaserCap").textContent = "Couldn't load the collection data. Try reloading."; console.error(e); });
 }
 </script>
