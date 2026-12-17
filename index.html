@@ -82,7 +82,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset
     <h2 id="paceH">Where to next?</h2>
     <div class="moves">
       <div style="background:var(--mint)"><i>&uarr;</i><b>More like this</b><small>The closest work on the current link</small></div>
-      <div style="background:var(--sky)"><i>&larr;&rarr;</i><b>Change the link</b><small>Looks like, color, composition, era, size, artist, donor</small></div>
+      <div style="background:var(--sky)"><i>&larr;&rarr;</i><b>Change the link</b><small>Looks like, color, composition, era, size, artist</small></div>
       <div><i style="color:var(--red);border-color:var(--red)">&darr;</i><b>The opposite</b><small>About as far as the current link goes</small></div>
     </div>
     <div class="startrow"><button type="button" class="go" id="startP">Start here <span aria-hidden="true">&rarr;</span></button><button type="button" id="startAny">Surprise me <span aria-hidden="true">&#8635;</span></button></div>
@@ -235,7 +235,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset
     <button class="x" type="button" id="aboutClose">Close</button>
     <div class="label">About</div>
     <h2 id="aboutH">How it works</h2>
-    <p><b>Looks like</b> uses CLIP, an image model, to compare what works show and how they&#39;re made. <b>Color</b> and <b>Composition</b> compare a 4×4 grid of colors and the direction of edges in each image. <b>Era</b>, <b>Size</b>, <b>Artist</b> and <b>Donor</b> use the Gallery&#39;s catalogue, then pick the closest-looking match among works that qualify.</p>
+    <p><b>Looks like</b> uses CLIP, an image model, to compare what works show and how they&#39;re made. <b>Color</b> and <b>Composition</b> compare a 4×4 grid of colors and the direction of edges in each image. <b>Era</b>, <b>Size</b> and <b>Artist</b> use the Gallery&#39;s catalogue, then pick the closest-looking match among works that qualify.</p>
     <p>The opposite is chosen at random from the works furthest away on the current link, so it changes each time. The reasons are written by rules from the data, not by a person, and can be wrong.</p>
     <button type="button" id="tipsReset">Show the swipe tips again</button>
   </div>
@@ -247,7 +247,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LINKS = [
   {k:"look", n:"Looks like"}, {k:"color", n:"Color"}, {k:"comp", n:"Composition"},
-  {k:"era", n:"Era"}, {k:"size", n:"Size"}, {k:"artist", n:"Artist"}, {k:"donor", n:"Donor"}];
+  {k:"era", n:"Era"}, {k:"size", n:"Size"}, {k:"artist", n:"Artist"}];
 let D, W, N, CLIP, COL, HUB, IIIF, DIM, FEAT;
 let cur = -1, link = 0, seen = new Set(), trail = [], lastArtist = "";
 
@@ -337,8 +337,6 @@ function space(k, i) {
   } else if (k === "artist") {
     const anon = /^(unknown|anonymous)/i.test(w.a || "");
     ok = j => !anon && W[j].a === w.a; okFar = j => W[j].a !== w.a;
-  } else if (k === "donor") {
-    ok = j => w.cl && W[j].cl === w.cl; okFar = j => W[j].cl !== w.cl;
   }
   return {score: sc, ok, far, okFar};
 }
@@ -414,7 +412,6 @@ function reason(k, from, to, opp) {
     return "Nearly the same size (" + cmTxt(b) + ") and the closest-looking work that size.";
   }
   if (k === "artist") return opp ? "A different artist, and as different as the image model can find." : "Another work by " + b.a + ".";
-  if (k === "donor") return opp ? "A different donor (" + b.cl + "), and as different as the image model can find." : "Same credit line: " + b.cl + ". The closest-looking work it brought.";
   return "";
 }
 
@@ -455,7 +452,7 @@ function go(dir) {
   const j = opp ? pickDown(k, cur) : (dir === "up" && nextUp >= 0 && !seen.has(nextUp) ? nextUp : pickUp(k, cur));
   if (j < 0) {
     snap();
-    toast(k === "artist" ? "No other works by " + W[cur].a + " here. Try another link." : k === "donor" ? "No other works from this gift here." : "Nothing else on this link. Try another.");
+    toast(k === "artist" ? "No other works by " + W[cur].a + " here. Try another link." : "Nothing else on this link. Try another.");
     return;
   }
   const from = cur, kick = opp ? "Opposite · " + LINKS[link].n : (dir === "up" ? "More like this · " : "New link · ") + LINKS[link].n;
